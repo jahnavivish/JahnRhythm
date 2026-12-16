@@ -24,14 +24,26 @@ const ticks = (beats) => Math.round(beats * DIVISION);
 const slotCount = (scene) => Number(scene.split('.')[1]);
 const label = (name) => name.replace(/"/g, '');
 
-// [start, end) beat ranges where a part is playing, back to back sections merged
-function runs(sections, part) {
+// "MiniMon MIDI" = every track with that name, "MiniMon MIDI#2" = only the 2nd one.
+// a list mixes them. tracks remember which one of their name they are (nth)
+function pick(set, refs) {
+  return [refs].flat().flatMap((ref) => {
+    const [name, n] = ref.split('#');
+    const same = set.tracks.filter((t) => t.name === name).map((t, i) => ({ ...t, nth: i + 1 }));
+    return n ? same.filter((t) => t.nth === Number(n)) : same;
+  });
+}
+
+// [start, end) beat ranges where a part is playing, and what it plays there (a section's
+// clips can swap it). back to back sections playing the same thing are merged
+function runs(sections, part, track) {
   const out = [];
   for (const s of sections) {
     if (!s.play.includes(part)) continue;
+    const ref = s.clips?.[part] ?? track;
     const last = out.at(-1);
-    if (last && Math.abs(last.end - s.start) < EPS && !s.hit) last.end = s.end;
-    else out.push({ start: s.start, end: s.end, hit: s.hit });
+    if (last && Math.abs(last.end - s.start) < EPS && !s.hit && String(last.ref) === String(ref)) last.end = s.end;
+    else out.push({ start: s.start, end: s.end, hit: s.hit, ref });
   }
   return out;
 }
@@ -46,25 +58,25 @@ function place(tracks, run) {
         const time = at + n.time;
         if (time < run.start - EPS || time >= run.end - EPS) continue;
         if (run.hit && time > run.start + EPS) continue;
-        out.push({ ...n, time, duration: Math.min(n.duration, run.end - time) });
+        out.push({ ...n, nth: t.nth, time, duration: Math.min(n.duration, run.end - time) });
       }
     }
   }
   return out.sort((a, b) => a.time - b.time || b.key - a.key);
 }
 
-// drums: remap keys, one hit per onset (first listed key wins)
+// drums: keys are [from, to] or [from, to, nth] for one track only. one hit per onset,
+// first listed key wins
 function drums(notes, keys) {
-  const pitch = new Map(keys);
-  const rank = new Map(keys.map(([k], i) => [k, i]));
   const byTime = new Map();
   for (const n of notes) {
-    if (!pitch.has(n.key)) continue;
+    const rank = keys.findIndex(([k, , nth]) => k === n.key && (nth === undefined || nth === n.nth));
+    if (rank < 0) continue;
     const t = Math.round(n.time / EPS);
     const prev = byTime.get(t);
-    if (!prev || rank.get(n.key) < rank.get(prev.key)) byTime.set(t, n);
+    if (!prev || rank < prev.rank) byTime.set(t, { rank, note: { ...n, key: keys[rank][1] } });
   }
-  return [[...byTime.values()].map((n) => ({ ...n, key: pitch.get(n.key) }))];
+  return [[...byTime.values()].map((v) => v.note)];
 }
 
 // pitched: chords split top down, top note on the main track, the rest on
@@ -137,11 +149,11 @@ async function build(id) {
   const chains = [];
   const mains = [];
   spec.parts.forEach((p, i) => {
-    const names = [p.track].flat();
-    const tracks = set.tracks.filter((t) => names.includes(t.name));
-    if (!tracks.length) throw new Error(`${id}: no track ${names} in ${spec.als}`);
-
-    const notes = runs(sections, i).flatMap((run) => place(tracks, run));
+    const notes = runs(sections, i, p.track).flatMap((run) => {
+      const tracks = pick(set, run.ref);
+      if (!tracks.length) throw new Error(`${id}: no track ${run.ref} in ${spec.als}`);
+      return place(tracks, run);
+    });
     const lanes = p.keys ? drums(notes, p.keys) : voices(notes, p.voices ?? 3);
     mains.push(lanes[0]);
 

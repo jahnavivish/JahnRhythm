@@ -1,6 +1,8 @@
 // parts = who you record, sections = the arrangement, top to bottom
 // play: who's heard. show: who's on screen (defaults to play). follow: tiles jump to
 // whoever just hit. hit: only the first beat, for the ending
+// track: 'Name' = every track with that name, 'Name#2' = just the 2nd. clips: { part: track }
+// swaps what a part plays for one section. drum keys can be [from, to, n] for track n only
 
 const all = [0, 1, 2, 3, 4, 5];
 
