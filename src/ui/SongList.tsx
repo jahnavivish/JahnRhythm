@@ -25,7 +25,7 @@ export function SongList({ songs, takes, onPick }: Props) {
   return (
     <main className="songs">
       <header>
-        <h1>VidRhythm</h1>
+        <h1>JahnRhythm</h1>
         <p className="dim">pick a song. you'll record a sound for each part, then it becomes a music video.</p>
       </header>
       <ul>

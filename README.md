@@ -1,7 +1,9 @@
-# VidRhythm Redux
+# JahnRhythm
 
-an unofficial web rebuild of harmonix's *VidRhythm* (iPad, 2015, long gone from the app store)
-in react + vite, plus my own songs and video looks.
+**live:** https://jahnavivish.github.io/JahnRhythm/
+
+started as an unofficial web rebuild of harmonix's *VidRhythm* (iPad, 2015, long gone from the
+app store) in react + vite. now it's my songs, my layout and my video looks on that engine.
 you record one short sound per song part on camera, then the song plays back built entirely
 out of your sounds and the video cuts between your clips in the original's layouts.
 
