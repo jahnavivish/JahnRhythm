@@ -59,6 +59,8 @@ export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
     const video = gif ? gifVideo(gif) : camera?.video;
     if (!video || !host) return;
     host.prepend(video);
+    // taking a video out of the page pauses it, so switching back to the camera froze it
+    void video.play().catch(() => {});
     return () => video.remove();
   }, [camera, gif]);
 
