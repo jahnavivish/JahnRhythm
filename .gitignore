@@ -1,0 +1,20 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+.env*.local
+
+# harmonix's content, imported locally with npm run import. never committed
+/public/content/
+
+# original app archive + old prototypes (reference only)
+/archive/
+
+# raw groovebox exports, the songs/ folders have what's needed
+/assets/
+
+# old p5 sketch folder, has an mp3 in it
+/DONE*/
+
+# editor settings
+.vscode/
