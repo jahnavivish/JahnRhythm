@@ -167,20 +167,22 @@ export function Theater({ songId, takes, styles, styleId, onStyle, lookId, onLoo
         ))}
       </ul>
 
-      <ul className="styles">
-        {styles.map((s) => (
-          <li key={s.id}>
-            <button
-              className={s.id === styleId ? 'on' : ''}
-              onClick={() => onStyle(s.id)}
-              disabled={playing === 'export'}
-              title={s.description}
-            >
-              {s.menu ? <img src={styleUrl(s.id, s.menu)} alt={s.name} /> : s.name}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {styles.length > 1 && (
+        <ul className="styles">
+          {styles.map((s) => (
+            <li key={s.id}>
+              <button
+                className={s.id === styleId ? 'on' : ''}
+                onClick={() => onStyle(s.id)}
+                disabled={playing === 'export'}
+                title={s.description}
+              >
+                {s.menu ? <img src={styleUrl(s.id, s.menu)} alt={s.name} /> : s.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }

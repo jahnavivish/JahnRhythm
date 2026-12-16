@@ -60,6 +60,8 @@ export interface StylePack {
   absentImage?: string;
   missingImage?: string;
   noise?: string;
+  // color behind everything, for my styles. harmonix's have background images instead
+  backdrop?: string;
   // keyed by the scene name in the song midi, like "scn.3.f1.c"
   scenes: Record<string, Scene>;
   postprocs: Fx[][];

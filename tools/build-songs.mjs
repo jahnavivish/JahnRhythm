@@ -208,10 +208,11 @@ async function build(id) {
   return { id, title: song.title, artist: song.artist, genre: song.genre, mine: true };
 }
 
+// no import (like on the deploy) = an index with just my stuff
 const indexFile = join(outDir, 'index.json');
 if (!existsSync(indexFile)) {
-  console.error('no public/content/index.json, run npm run import first');
-  process.exit(1);
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(indexFile, JSON.stringify({ songs: [], styles: [] }));
 }
 
 const ids = process.argv.slice(2).length

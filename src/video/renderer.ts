@@ -190,7 +190,7 @@ export class Renderer {
   draw(frame: StageFrame) {
     const { gl, style } = this;
     gl.viewport(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(...hexToRgb(style?.backdrop ?? '#000000'), 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (!style || !frame.scene) return;
 

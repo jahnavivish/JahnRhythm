@@ -10,7 +10,8 @@
     "test": "vitest run",
     "lint": "eslint .",
     "import": "node tools/import-content.mjs",
-    "songs": "node tools/build-songs.mjs"
+    "songs": "node tools/build-songs.mjs",
+    "style": "node tools/build-style.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

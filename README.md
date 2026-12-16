@@ -10,15 +10,27 @@ pitch shifted. the `.mp3` in each song bundle is only a ~10s preview for the son
 
 ## running it
 
-the app runs off the original content bundles, which aren't in this repo (harmonix's stuff).
-you need your own copy of `VidRhythm.app` (unzipped from the ipa):
+just my stuff (my songs, my scrapbook layout, my looks), same as the live site:
 
 ```bash
 nvm use
 npm install
-npm run import -- path/to/VidRhythm.app   # writes public/content (gitignored)
+npm run songs   # needs ffmpeg for the previews
+npm run style
 npm run dev
 ```
+
+harmonix's original songs and styles work too if you have your own copy of `VidRhythm.app`
+(unzipped from the ipa). they're never in this repo:
+
+```bash
+npm run import -- path/to/VidRhythm.app   # writes public/content (gitignored)
+npm run songs && npm run style            # the import wipes content/, so these go after
+```
+
+the live site is built by `.github/workflows/pages.yml` on every push to main, from a clean
+checkout, so only my stuff ships. don't deploy a local `npm run build` if you've imported,
+it'd copy harmonix's content into `dist/`
 
 needs a browser with webgl2, audio worklets and camera access. chrome is the most tested.
 
