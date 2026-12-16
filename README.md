@@ -50,6 +50,18 @@ the effects from my dither lab (bayer dither, halftone dots, line screen, grain,
 palettes), and they kick on every hit: cells get chunkier and settle back. a look can give
 each part a different effect. they're all in `src/video/looks.ts`.
 
+## gifs instead of a camera
+
+every part can use the camera, a gif, or a clip you upload. you still make the sound into the mic,
+the gif is just the picture. the picks in `src/capture/gifs.ts` stream from giphy, nothing's saved
+in the repo. to search giphy too, get a key at developers.giphy.com and put it in `.env.local`:
+
+```
+VITE_GIPHY_KEY=your key
+```
+
+then restart `npm run dev`. new keys are beta keys (100 searches an hour), fine for local
+
 ## how the original content works
 
 the binary is fairplay encrypted so none of this comes from code, it's all worked out from

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { audioContext, click, playGuideNote } from '../audio/context';
 import { buildTake, Camera } from '../capture/camera';
+import { addUpload, canSearch, GIFS, gifPage, gifUrl, gifVideo, searchGifs } from '../capture/gifs';
 import { frameAt, type Take } from '../take';
 import type { Takes } from './App';
 import { useSong } from './use-song';
@@ -27,7 +28,14 @@ export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
   const [part, setPart] = useState(0);
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
   const [heardNothing, setHeardNothing] = useState(false);
+  // per part: a gif id, or nothing for the camera
+  const [gifs, setGifs] = useState<Record<number, string>>({});
+  // what the picker shows: your uploads, then search results or the picks
+  const [uploads, setUploads] = useState<string[]>([]);
+  const [results, setResults] = useState<string[]>();
+  const [searchNote, setSearchNote] = useState<string>();
   const preview = useRef<HTMLDivElement>(null);
+  const gif = gifs[part];
 
   useEffect(() => {
     let live = true;
@@ -45,12 +53,14 @@ export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
     };
   }, []);
 
+  // the preview shows whatever the part's picture is
   useEffect(() => {
     const host = preview.current;
-    if (!camera || !host) return;
-    host.appendChild(camera.video);
-    return () => camera.video.remove();
-  }, [camera]);
+    const video = gif ? gifVideo(gif) : camera?.video;
+    if (!video || !host) return;
+    host.prepend(video);
+    return () => video.remove();
+  }, [camera, gif]);
 
   if (error) return <main className="empty">{error}</main>;
   if (!song) return null;
@@ -60,6 +70,29 @@ export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
   const take = takes[part];
   const busy = phase.kind !== 'idle';
   const recordedCount = takes.filter(Boolean).length;
+
+  async function search(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const q = String(new FormData(e.currentTarget).get('q') ?? '').trim();
+    if (!q) return setResults(undefined);
+    setSearchNote('searching...');
+    try {
+      const ids = await searchGifs(q);
+      setResults(ids);
+      setSearchNote(ids.length ? undefined : 'nothing found');
+    } catch (err) {
+      setSearchNote(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  function upload(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const id = addUpload(file);
+    setUploads([id, ...uploads]);
+    setGifs({ ...gifs, [part]: id });
+  }
 
   async function record() {
     if (!camera || busy) return;
@@ -81,7 +114,7 @@ export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
     const start = t + 3 * BEAT;
     at(start, () => setPhase({ kind: 'rec' }));
 
-    const raw = await camera.record(RECORD_SECONDS, start);
+    const raw = await camera.record(RECORD_SECONDS, start, gif ? gifVideo(gif) : undefined);
     setPhase({ kind: 'busy' });
     const next = buildTake(ctx, raw, current.pitched ? current.guideNote : undefined);
     if (next) onTake(part, next);
@@ -102,11 +135,49 @@ export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
       </header>
 
       <section className="stage-col">
-        <div className={`camera ${phase.kind}`} ref={preview}>
-          {cameraError && <p className="camera-error">camera/mic not available: {cameraError}</p>}
-          {phase.kind === 'guide' && <div className="overlay">listen...</div>}
-          {phase.kind === 'count' && <div className="overlay big">{phase.n}</div>}
-          {phase.kind === 'rec' && <div className="rec-bar" style={{ animationDuration: `${RECORD_SECONDS}s` }} />}
+        <div className="picture-col">
+          <div className={`camera ${phase.kind} ${gif ? 'gif' : ''}`} ref={preview}>
+            {cameraError && <p className="camera-error">camera/mic not available: {cameraError}</p>}
+            {phase.kind === 'guide' && <div className="overlay">listen...</div>}
+            {phase.kind === 'count' && <div className="overlay big">{phase.n}</div>}
+            {phase.kind === 'rec' && <div className="rec-bar" style={{ animationDuration: `${RECORD_SECONDS}s` }} />}
+          </div>
+
+          {canSearch && (
+            <form className="gif-search" onSubmit={search}>
+              <input name="q" placeholder="search giphy" disabled={busy} />
+              <button disabled={busy}>search</button>
+              {results && (
+                <button type="button" onClick={() => setResults(undefined)} disabled={busy}>
+                  my picks
+                </button>
+              )}
+            </form>
+          )}
+          {searchNote && <p className="dim">{searchNote}</p>}
+
+          <div className="pictures">
+            <button className={gif ? '' : 'on'} onClick={() => setGifs({ ...gifs, [part]: '' })} disabled={busy}>
+              camera
+            </button>
+            <label className={`upload ${busy ? 'off' : ''}`}>
+              upload a clip
+              <input type="file" accept="video/*" onChange={upload} disabled={busy} hidden />
+            </label>
+            {[...uploads, ...(results ?? GIFS)].map((id) => (
+              <button
+                key={id}
+                className={gif === id ? 'on' : ''}
+                onClick={() => setGifs({ ...gifs, [part]: id })}
+                disabled={busy}
+              >
+                <video src={gifUrl(id)} crossOrigin="anonymous" muted loop autoPlay playsInline />
+              </button>
+            ))}
+            <a className="dim" href={gifPage(gif)} target="_blank" rel="noreferrer">
+              gifs powered by giphy
+            </a>
+          </div>
         </div>
 
         <div className="prompt">

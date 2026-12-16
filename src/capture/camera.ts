@@ -61,8 +61,11 @@ export class Camera {
     return (ts.contextTime ?? 0) + (perfMs - (ts.performanceTime ?? 0)) / 1000 + (this.ctx.outputLatency || 0);
   }
 
-  async record(seconds: number, startAt = this.ctx.currentTime + 0.05): Promise<RawCapture> {
-    const { ctx, video, node } = this;
+  // picture is the camera unless a gif's video is passed in. sound is always the mic
+  async record(seconds: number, startAt = this.ctx.currentTime + 0.05, picture?: HTMLVideoElement): Promise<RawCapture> {
+    const { ctx, node } = this;
+    const video = picture ?? this.video;
+    const mirror = !picture;
     const sr = ctx.sampleRate;
     const t0 = startAt;
     const t1 = t0 + seconds;
@@ -81,11 +84,11 @@ export class Camera {
       if (!grabbing) return;
       const t = this.videoTime(meta?.captureTime ?? now);
       if (t >= t0 - 0.1 && t <= t1) {
-        // center square, mirrored like the preview
+        // center square. the camera's mirrored like the preview, gifs aren't (text would flip)
         const vw = video.videoWidth;
         const vh = video.videoHeight;
         const s = Math.min(vw, vh);
-        g.setTransform(-1, 0, 0, 1, FRAME_SIZE, 0);
+        if (mirror) g.setTransform(-1, 0, 0, 1, FRAME_SIZE, 0);
         g.drawImage(video, (vw - s) / 2, (vh - s) / 2, s, s, 0, 0, FRAME_SIZE, FRAME_SIZE);
         frames.push(canvas.transferToImageBitmap());
         frameTimes.push(t);
