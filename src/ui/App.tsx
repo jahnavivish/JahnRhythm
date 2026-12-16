@@ -16,7 +16,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>({ kind: 'songs' });
   const [takes, setTakes] = useState<Record<string, Takes>>({});
   const [styleId, setStyleId] = useState<string>();
-  const [lookId, setLookId] = useState('original');
+  const [lookId, setLookId] = useState('orchid');
 
   useEffect(() => {
     loadIndex().then(setIndex, (e) => setError(String(e)));

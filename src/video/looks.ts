@@ -1,5 +1,5 @@
 // looks go on top of whatever style is picked: dither lab's effects, running live on
-// every tile. palettes and numbers are from dither lab's presets
+// every tile. palettes are from dither lab's presets
 
 export type Mode = 'none' | 'dither' | 'halftone' | 'lines';
 
@@ -23,12 +23,12 @@ export interface Look {
 const plain = { shadow: '#000000', light: '#ffffff', cell: 1, levels: 2, contrast: 1, grain: 0, kick: 0 };
 
 export const LOOKS: Look[] = [
-  { id: 'original', name: 'original', modes: ['none'], ...plain },
-  { id: 'orchid', name: 'orchid dither', modes: ['dither'], shadow: '#1c0526', light: '#f4bfe6', cell: 3, levels: 3, contrast: 1.3, grain: 0.06, kick: 1 },
-  { id: 'dots', name: 'dot field', modes: ['halftone'], shadow: '#120a0d', light: '#f4a7c3', cell: 9, levels: 2, contrast: 1.5, grain: 0.05, kick: 0.6 },
-  { id: 'lines', name: 'line screen', modes: ['lines'], shadow: '#0c0422', light: '#f3dcff', cell: 7, levels: 2, contrast: 1.5, grain: 0.1, kick: 0.5 },
-  { id: 'y2k', name: 'y2k pixels', modes: ['dither'], shadow: '#06145e', light: '#7fb6ff', cell: 6, levels: 3, contrast: 1.4, grain: 0.05, kick: 0.5 },
-  { id: 'quad', name: 'quad', modes: ['dither', 'halftone', 'lines', 'halftone', 'dither', 'lines'], shadow: '#1c0526', light: '#f4bfe6', cell: 5, levels: 3, contrast: 1.4, grain: 0.06, kick: 0.6 },
+  { id: 'orchid', name: 'orchid dither', modes: ['dither'], shadow: '#1c0526', light: '#f4bfe6', cell: 2, levels: 3, contrast: 1.3, grain: 0.06, kick: 1 },
+  { id: 'dots', name: 'dot field', modes: ['halftone'], shadow: '#120a0d', light: '#f4a7c3', cell: 6, levels: 2, contrast: 1.5, grain: 0.05, kick: 0.6 },
+  { id: 'lines', name: 'line screen', modes: ['lines'], shadow: '#0c0422', light: '#f3dcff', cell: 5, levels: 2, contrast: 1.5, grain: 0.1, kick: 0.5 },
+  { id: 'y2k', name: 'y2k pixels', modes: ['dither'], shadow: '#06145e', light: '#7fb6ff', cell: 4, levels: 3, contrast: 1.4, grain: 0.05, kick: 0.5 },
+  { id: 'quad', name: 'quad', modes: ['dither', 'halftone', 'lines', 'halftone', 'dither', 'lines'], shadow: '#1c0526', light: '#f4bfe6', cell: 3, levels: 3, contrast: 1.4, grain: 0.06, kick: 0.6 },
+  { id: 'clean', name: 'no effect', modes: ['none'], ...plain },
 ];
 
 export const MODE_INDEX: Record<Mode, number> = { none: 0, dither: 1, halftone: 2, lines: 3 };
