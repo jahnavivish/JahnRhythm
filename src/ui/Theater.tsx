@@ -3,6 +3,7 @@ import { audioContext } from '../audio/context';
 import { Playback } from '../audio/playback';
 import { loadStyle, styleUrl } from '../content/load';
 import type { ContentIndex, StylePack } from '../content/types';
+import { LOOKS } from '../video/looks';
 import { Renderer } from '../video/renderer';
 import { stageAt } from '../video/stage';
 import type { Takes } from './App';
@@ -14,12 +15,14 @@ interface Props {
   styles: ContentIndex['styles'];
   styleId?: string;
   onStyle: (id: string) => void;
+  lookId: string;
+  onLook: (id: string) => void;
   onBack: () => void;
 }
 
 const EXPORT_TYPES = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
 
-export function Theater({ songId, takes, styles, styleId, onStyle, onBack }: Props) {
+export function Theater({ songId, takes, styles, styleId, onStyle, lookId, onLook, onBack }: Props) {
   const { song, error } = useSong(songId);
   const [style, setStyle] = useState<StylePack>();
   const [playing, setPlaying] = useState<'play' | 'export'>();
@@ -59,6 +62,10 @@ export function Theater({ songId, takes, styles, styleId, onStyle, onBack }: Pro
   useEffect(() => {
     renderer.current?.setTakes(takes);
   }, [takes]);
+
+  useEffect(() => {
+    renderer.current?.setLook(LOOKS.find((l) => l.id === lookId) ?? LOOKS[0]);
+  }, [lookId]);
 
   useEffect(() => {
     if (!song || !style) return;
@@ -148,6 +155,17 @@ export function Theater({ songId, takes, styles, styleId, onStyle, onBack }: Pro
         {glError && <p className="warn">{glError}</p>}
         {playing === 'export' && <div className="recording-dot">● recording</div>}
       </div>
+
+      <ul className="looks">
+        {LOOKS.map((l) => (
+          <li key={l.id}>
+            <button className={l.id === lookId ? 'on' : ''} onClick={() => onLook(l.id)} disabled={playing === 'export'}>
+              <span className="swatch" style={{ background: `linear-gradient(90deg, ${l.shadow} 50%, ${l.light} 50%)` }} />
+              {l.name}
+            </button>
+          </li>
+        ))}
+      </ul>
 
       <ul className="styles">
         {styles.map((s) => (

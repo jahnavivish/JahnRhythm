@@ -1,6 +1,7 @@
 import { styleUrl } from '../content/load';
 import type { Fx, StylePack, Target } from '../content/types';
 import type { Take } from '../take';
+import { hexToRgb, LOOKS, MODE_INDEX, type Look } from './looks';
 import { IMAGE_FS, QUAD_VS, TARGET_FS } from './shaders';
 import type { StageFrame, Tile } from './stage';
 
@@ -27,6 +28,7 @@ export class Renderer {
   private noise: WebGLTexture;
 
   private style?: StylePack;
+  private look: Look = LOOKS[0];
   private images = new Map<string, WebGLTexture>();
   // absent/missing art goes through the target shader too, so it gets the mask
   private imageArrays = new Map<string, WebGLTexture>();
@@ -161,6 +163,10 @@ export class Renderer {
     this.style = style;
   }
 
+  setLook(look: Look) {
+    this.look = look;
+  }
+
   setTakes(takes: (Take | undefined)[]) {
     const keep = new Set(takes.filter(Boolean));
     for (const [take, tex] of this.takeTextures) {
@@ -279,6 +285,20 @@ export class Renderer {
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, (style?.noise && this.images.get(style.noise)) || this.noise);
     gl.uniform1i(u.u_noise, 2);
+
+    const { look } = this;
+    const mode = look.modes[tile.kind === 'video' ? tile.part % look.modes.length : 0];
+    gl.uniform1i(u.u_mode, MODE_INDEX[mode]);
+    gl.uniform2f(u.u_tileSize, target.width * scale, target.height * scale);
+    gl.uniform1f(u.u_cell, look.cell);
+    gl.uniform1f(u.u_steps, Math.max(1, look.levels - 1));
+    gl.uniform1f(u.u_lookContrast, look.contrast);
+    gl.uniform3f(u.u_shadow, ...hexToRgb(look.shadow));
+    gl.uniform3f(u.u_light, ...hexToRgb(look.light));
+    gl.uniform1f(u.u_grain, look.grain);
+    gl.uniform1f(u.u_kick, look.kick);
+    gl.uniform1f(u.u_pulse, tile.kind === 'video' ? tile.pulse : 0);
+    gl.uniform1f(u.u_time, performance.now() / 1000);
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
