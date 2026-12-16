@@ -255,10 +255,12 @@ function TakePreview({ take, guideNote }: { take: Take; guideNote?: number }) {
     const start = ctx.currentTime + 0.05;
     src.start(start);
 
+    // the video runs a bit past the sound, same as in the song
+    const end = Math.max(take.audio.duration, take.frameTimes.at(-1) ?? 0);
     let raf = 0;
     const tick = () => {
       const t = (ctx.currentTime - start) * rate;
-      const done = t > take.audio.duration;
+      const done = t > end;
       g.drawImage(take.frames[done ? 0 : frameAt(take, Math.max(0, t))], 0, 0, g.canvas.width, g.canvas.height);
       if (!done) raf = requestAnimationFrame(tick);
     };

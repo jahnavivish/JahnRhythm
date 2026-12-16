@@ -31,11 +31,11 @@ function partTile(song: SongPack, arr: Arrangement, takes: (Take | undefined)[],
   const i = lastAtOrBefore(track.notes, t);
   if (i < 0) return { kind: 'absent' };
 
-  // video follows the main track's latest hit, at the same rate as the audio,
-  // and holds its last frame once the note is released
+  // video follows the main track's latest hit, at the same rate as the audio. it keeps
+  // playing past the note into the take's extra frames, then holds the last one
   const note = track.notes[i];
   const since = t - note.time;
-  const sampleTime = Math.min(since, note.duration) * noteRate(song.parts[part], take, note.key);
+  const sampleTime = since * noteRate(song.parts[part], take, note.key);
   return {
     kind: 'video',
     part,

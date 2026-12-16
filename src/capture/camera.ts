@@ -6,6 +6,10 @@ export const FRAME_SIZE = 256;
 const MAX_SAMPLE_SECONDS = 2;
 // mic levels are all over the place, every take gets the same peak so the song's mix holds up
 const TAKE_PEAK = 0.5;
+// frames keep going this long after the sound ends, so a short sound doesn't cut the video
+// off mid move. gifs get longer, their moves are slower
+const CAMERA_TAIL = 0.5;
+const GIF_TAIL = 1;
 
 export interface RawCapture {
   pcm: Float32Array;
@@ -14,6 +18,8 @@ export interface RawCapture {
   startTime: number;
   frames: ImageBitmap[];
   frameTimes: number[];
+  // seconds of video kept after the sound
+  tail: number;
 }
 
 const loaded = new WeakSet<BaseAudioContext>();
@@ -66,6 +72,7 @@ export class Camera {
     const { ctx, node } = this;
     const video = picture ?? this.video;
     const mirror = !picture;
+    const tail = picture ? GIF_TAIL : CAMERA_TAIL;
     const sr = ctx.sampleRate;
     const t0 = startAt;
     const t1 = t0 + seconds;
@@ -83,7 +90,7 @@ export class Camera {
     const grab = (now: number, meta?: VideoFrameCallbackMetadata) => {
       if (!grabbing) return;
       const t = this.videoTime(meta?.captureTime ?? now);
-      if (t >= t0 - 0.1 && t <= t1) {
+      if (t >= t0 - 0.1 && t <= t1 + tail) {
         // center square. the camera's mirrored like the preview, gifs aren't (text would flip)
         const vw = video.videoWidth;
         const vh = video.videoHeight;
@@ -99,7 +106,7 @@ export class Camera {
       'requestVideoFrameCallback' in video ? video.requestVideoFrameCallback(grab) : requestAnimationFrame((now) => grab(now));
     next();
 
-    while (ctx.currentTime < t1 + this.inputLatency + 0.1) await new Promise((r) => setTimeout(r, 30));
+    while (ctx.currentTime < t1 + Math.max(tail, this.inputLatency + 0.1)) await new Promise((r) => setTimeout(r, 30));
     grabbing = false;
     node.port.postMessage(false);
     node.port.onmessage = null;
@@ -113,7 +120,7 @@ export class Camera {
         if (j >= 0 && j < pcm.length) pcm[j] = b.samples[i];
       }
     }
-    return { pcm, sampleRate: sr, startTime: t0, frames, frameTimes };
+    return { pcm, sampleRate: sr, startTime: t0, frames, frameTimes, tail };
   }
 
   close() {
@@ -148,7 +155,7 @@ export function buildTake(ctx: BaseAudioContext, raw: RawCapture, guideNote?: nu
   const audio = ctx.createBuffer(1, length, sr);
   audio.copyToChannel(pcm, 0);
 
-  // frames that cover the sound, timed from its start
+  // frames that cover the sound plus the tail, timed from its start
   const soundStart = raw.startTime + sound.start / sr;
   const soundEnd = soundStart + length / sr;
   const frames: ImageBitmap[] = [];
@@ -157,7 +164,7 @@ export function buildTake(ctx: BaseAudioContext, raw: RawCapture, guideNote?: nu
   raw.frames.forEach((f, i) => {
     const t = raw.frameTimes[i];
     if (Math.abs(t - soundStart) < Math.abs(raw.frameTimes[nearest] - soundStart)) nearest = i;
-    if (t >= soundStart - 1 / 30 && t <= soundEnd) {
+    if (t >= soundStart - 1 / 30 && t <= soundEnd + raw.tail) {
       frames.push(f);
       frameTimes.push(Math.max(0, t - soundStart));
     }
