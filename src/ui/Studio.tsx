@@ -138,11 +138,13 @@ export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
 
       <section className="stage-col">
         <div className="picture-col">
-          <div className={`camera ${phase.kind} ${gif ? 'gif' : ''}`} ref={preview}>
-            {cameraError && <p className="camera-error">camera/mic not available: {cameraError}</p>}
-            {phase.kind === 'guide' && <div className="overlay">listen...</div>}
-            {phase.kind === 'count' && <div className="overlay big">{phase.n}</div>}
-            {phase.kind === 'rec' && <div className="rec-bar" style={{ animationDuration: `${RECORD_SECONDS}s` }} />}
+          <div className={`print ${phase.kind}`}>
+            <div className={`camera ${phase.kind} ${gif ? 'gif' : ''}`} ref={preview}>
+              {cameraError && <p className="camera-error">camera/mic not available: {cameraError}</p>}
+              {phase.kind === 'guide' && <div className="overlay">listen...</div>}
+              {phase.kind === 'count' && <div className="overlay big">{phase.n}</div>}
+              {phase.kind === 'rec' && <div className="rec-bar" style={{ animationDuration: `${RECORD_SECONDS}s` }} />}
+            </div>
           </div>
 
           {canSearch && (
@@ -186,7 +188,7 @@ export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
           <h2>{current.name}</h2>
           <p>{current.description}</p>
           {current.pitched && current.guideNote !== undefined && (
-            <button className="link" onClick={() => playGuideNote(current.guideNote!)} disabled={busy}>
+            <button className="guide" onClick={() => playGuideNote(current.guideNote!)} disabled={busy}>
               ♪ guide note {noteName(current.guideNote)}
             </button>
           )}

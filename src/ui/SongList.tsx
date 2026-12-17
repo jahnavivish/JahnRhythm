@@ -25,8 +25,11 @@ export function SongList({ songs, takes, onPick }: Props) {
   return (
     <main className="songs">
       <header>
-        <h1>JahnRhythm</h1>
-        <p className="dim">pick a song. you'll record a sound for each part, then it becomes a music video.</p>
+        <h1 aria-label="JahnRhythm">
+          <span>Jahn</span>
+          <span>Rhythm</span>
+        </h1>
+        <p className="tagline">pick a song. you'll record a sound for each part, then it becomes a music video.</p>
       </header>
       <ul>
         {songs.map((s) => {
@@ -34,11 +37,15 @@ export function SongList({ songs, takes, onPick }: Props) {
           return (
             <li key={s.id}>
               <button className="song" onClick={() => onPick(s.id)}>
-                <span className="title">{s.title}</span>
-                <span className="dim">{s.artist.replace(/^By /, '')}</span>
-                <span className="meta">
-                  {s.genre}
-                  {recorded > 0 && <span className="badge">{recorded} recorded</span>}
+                <span className="cover">
+                  <span className="title">{s.title}</span>
+                </span>
+                <span className="caption">
+                  {s.title} <span className="genre">/ {s.genre}</span>
+                </span>
+                <span className="fine">
+                  {s.artist.toLowerCase()}
+                  {recorded > 0 && ` · ${recorded} recorded`}
                 </span>
               </button>
               <button
