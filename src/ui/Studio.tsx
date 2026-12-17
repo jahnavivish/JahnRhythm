@@ -1,4 +1,4 @@
-import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, type CSSProperties, type FormEvent, useEffect, useRef, useState } from 'react';
 import { audioContext, click, playGuideNote } from '../audio/context';
 import { buildTake, Camera } from '../capture/camera';
 import { addUpload, canSearch, GIFS, gifPage, gifUrl, gifVideo, searchGifs } from '../capture/gifs';
@@ -15,13 +15,14 @@ type Phase = { kind: 'idle' } | { kind: 'guide' } | { kind: 'count'; n: number }
 
 interface Props {
   songId: string;
+  tint: CSSProperties;
   takes: Takes;
   onTake: (part: number, take: Take | undefined) => void;
   onBack: () => void;
   onWatch: () => void;
 }
 
-export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
+export function Studio({ songId, tint, takes, onTake, onBack, onWatch }: Props) {
   const { song, error } = useSong(songId);
   const [camera, setCamera] = useState<Camera>();
   const [cameraError, setCameraError] = useState<string>();
@@ -125,7 +126,7 @@ export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
   }
 
   return (
-    <main className="studio">
+    <main className="studio" style={tint}>
       <header>
         <button className="link" onClick={onBack} disabled={busy}>
           ← songs
@@ -138,13 +139,11 @@ export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
 
       <section className="stage-col">
         <div className="picture-col">
-          <div className={`print ${phase.kind}`}>
-            <div className={`camera ${phase.kind} ${gif ? 'gif' : ''}`} ref={preview}>
-              {cameraError && <p className="camera-error">camera/mic not available: {cameraError}</p>}
-              {phase.kind === 'guide' && <div className="overlay">listen...</div>}
-              {phase.kind === 'count' && <div className="overlay big">{phase.n}</div>}
-              {phase.kind === 'rec' && <div className="rec-bar" style={{ animationDuration: `${RECORD_SECONDS}s` }} />}
-            </div>
+          <div className={`camera ${phase.kind} ${gif ? 'gif' : ''}`} ref={preview}>
+            {cameraError && <p className="camera-error">camera/mic not available: {cameraError}</p>}
+            {phase.kind === 'guide' && <div className="overlay">listen...</div>}
+            {phase.kind === 'count' && <div className="overlay big">{phase.n}</div>}
+            {phase.kind === 'rec' && <div className="rec-bar" style={{ animationDuration: `${RECORD_SECONDS}s` }} />}
           </div>
 
           {canSearch && (
@@ -188,7 +187,7 @@ export function Studio({ songId, takes, onTake, onBack, onWatch }: Props) {
           <h2>{current.name}</h2>
           <p>{current.description}</p>
           {current.pitched && current.guideNote !== undefined && (
-            <button className="guide" onClick={() => playGuideNote(current.guideNote!)} disabled={busy}>
+            <button className="link" onClick={() => playGuideNote(current.guideNote!)} disabled={busy}>
               ♪ guide note {noteName(current.guideNote)}
             </button>
           )}

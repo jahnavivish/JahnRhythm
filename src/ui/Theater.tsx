@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { audioContext } from '../audio/context';
 import { Playback } from '../audio/playback';
 import { loadStyle, styleUrl } from '../content/load';
@@ -11,6 +11,7 @@ import { useSong } from './use-song';
 
 interface Props {
   songId: string;
+  tint: CSSProperties;
   takes: Takes;
   styles: ContentIndex['styles'];
   styleId?: string;
@@ -22,7 +23,7 @@ interface Props {
 
 const EXPORT_TYPES = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
 
-export function Theater({ songId, takes, styles, styleId, onStyle, lookId, onLook, onBack }: Props) {
+export function Theater({ songId, tint, takes, styles, styleId, onStyle, lookId, onLook, onBack }: Props) {
   const { song, error } = useSong(songId);
   const [style, setStyle] = useState<StylePack>();
   const [playing, setPlaying] = useState<'play' | 'export'>();
@@ -123,7 +124,7 @@ export function Theater({ songId, takes, styles, styleId, onStyle, lookId, onLoo
   }
 
   return (
-    <main className="theater">
+    <main className="theater" style={tint}>
       <header>
         <button className="link" onClick={onBack} disabled={playing === 'export'}>
           ← record

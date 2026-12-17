@@ -5,6 +5,7 @@ import { disposeTake, type Take } from '../take';
 import { SongList } from './SongList';
 import { Studio } from './Studio';
 import { Theater } from './Theater';
+import { tint } from './tints';
 
 type Screen = { kind: 'songs' } | { kind: 'studio'; songId: string } | { kind: 'theater'; songId: string };
 
@@ -61,6 +62,7 @@ export function App() {
     case 'studio':
       return (
         <Studio
+          tint={tint(songs.findIndex((s) => s.id === screen.songId))}
           songId={screen.songId}
           takes={takes[screen.songId] ?? []}
           onTake={(part, take) => setTake(screen.songId, part, take)}
@@ -71,6 +73,7 @@ export function App() {
     case 'theater':
       return (
         <Theater
+          tint={tint(songs.findIndex((s) => s.id === screen.songId))}
           songId={screen.songId}
           takes={takes[screen.songId] ?? []}
           styles={index.styles}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { songUrl } from '../content/load';
 import type { ContentIndex } from '../content/types';
 import type { Takes } from './App';
+import { tint } from './tints';
 
 interface Props {
   songs: ContentIndex['songs'];
@@ -25,35 +26,27 @@ export function SongList({ songs, takes, onPick }: Props) {
   return (
     <main className="songs">
       <header>
-        <h1 aria-label="JahnRhythm">
-          <span>Jahn</span>
-          <span>Rhythm</span>
-        </h1>
-        <p className="tagline">pick a song. you'll record a sound for each part, then it becomes a music video.</p>
+        <h1>jahnrhythm</h1>
+        <p>pick a song. you'll record a sound for each part, then it becomes a music video.</p>
       </header>
       <ul>
-        {songs.map((s) => {
+        {songs.map((s, i) => {
           const recorded = takes[s.id]?.filter(Boolean).length ?? 0;
           return (
-            <li key={s.id}>
+            <li key={s.id} style={tint(i)}>
               <button className="song" onClick={() => onPick(s.id)}>
-                <span className="cover">
-                  <span className="title">{s.title}</span>
-                </span>
-                <span className="caption">
-                  {s.title} <span className="genre">/ {s.genre}</span>
-                </span>
-                <span className="fine">
-                  {s.artist.toLowerCase()}
-                  {recorded > 0 && ` · ${recorded} recorded`}
+                <span className="title">{s.title.toLowerCase()}</span>
+                <span className="meta">
+                  {s.genre.toLowerCase()}
+                  {recorded > 0 && `, ${recorded} recorded`}
                 </span>
               </button>
               <button
-                className={`preview ${previewing === s.id ? 'on' : ''}`}
+                className="preview"
                 aria-label={`preview ${s.title}`}
                 onClick={() => setPreviewing(previewing === s.id ? undefined : s.id)}
               >
-                {previewing === s.id ? '■' : '▶'}
+                {previewing === s.id ? 'stop' : 'listen'}
               </button>
             </li>
           );

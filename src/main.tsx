@@ -1,10 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/anton';
-import '@fontsource/archivo/400.css';
-import '@fontsource/archivo/700.css';
-import '@fontsource/bowlby-one';
-import '@fontsource/pinyon-script';
+import '@fontsource/jetbrains-mono/400.css';
 import { App } from './ui/App';
 import './ui/app.css';
 
