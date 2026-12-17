@@ -13,15 +13,15 @@ export default {
     { type: 'compressor', params: { attack: 1, gainmakeup: 0, release: 300, threshold: -2 } },
   ],
   parts: [
-    { name: '"Boom"', description: 'Say a deep, short "BOOM!"', track: 'Drumbox MIDI', keys: [[36, 48], [50, 55]], gainDb: -6 },
-    { name: '"Ka"', description: 'Say, "KA!" Keep it snappy.', track: 'Drumbox MIDI', keys: [[37, 48], [43, 52]], gainDb: -7 },
-    { name: '"Ts"', description: 'Whisper a quick "TS".', track: 'Drumbox MIDI', keys: [[38, 48], [42, 55], [44, 52], [45, 50]], gainDb: -9, pan: 78 },
-    { name: '"Dum"', description: 'Sing a low "DUM" to the Guide Note.', track: 'RetroBass MIDI', guideNote: 60, rootNote: 48, voices: 1, gainDb: -7 },
+    { name: 'Stomp', description: 'Stomp your feet!', track: 'Drumbox MIDI', keys: [[36, 48], [50, 55]], gainDb: -6 },
+    { name: 'Snare Drum', description: 'Make a tight drum sound, like "CHK!"', track: 'Drumbox MIDI', keys: [[37, 48], [43, 52]], gainDb: -7 },
+    { name: 'Shaker', description: 'Shake your keys.', track: 'Drumbox MIDI', keys: [[38, 48], [42, 55], [44, 52], [45, 50]], gainDb: -9, pan: 78 },
+    { name: 'Bass', description: 'Sing a long "BOOM" to the Guide Note.', track: 'RetroBass MIDI', guideNote: 60, rootNote: 48, voices: 1, gainDb: -7 },
     // 5 and 6 note chords in the set, top 4 is plenty for one voice
-    { name: '"Ahh"', description: 'Sing "AHH" to the Guide Note.', track: 'Poly-8 MIDI', guideNote: 60, rootNote: 60, voices: 4, gainDb: -9, layerDb: -5, pan: 64 },
+    { name: '"Ooh"', description: 'Sing a long "OOH" to the Guide Note.', track: 'Poly-8 MIDI', guideNote: 60, rootNote: 60, voices: 4, gainDb: -9, layerDb: -5, pan: 64 },
     {
-      name: '"Bip"',
-      description: 'Sing a quick "BIP" to the Guide Note.',
+      name: 'Whistle',
+      description: 'Whistle the Guide Note.',
       track: 'MiniMon MIDI',
       guideNote: 60,
       rootNote: 48,

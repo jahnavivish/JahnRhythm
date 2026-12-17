@@ -1,7 +1,7 @@
 // format's explained at the top of songs/huge-ham/song.mjs
 // four minimon tracks in this set, all called "MiniMon MIDI". #n picks one:
 //   #1 calm 8th arp (mid)   #2 busy low riff   #3 steady bassline   #4 fast high lead
-// dum plays the low ones and bip the high ones, swapped per section with clips,
+// bass plays the low ones and eee the high ones, swapped per section with clips,
 // so there's never more than one low + one high minimon going
 
 const all = [0, 1, 2, 3, 4, 5];
@@ -19,14 +19,14 @@ export default {
     { type: 'compressor', params: { attack: 1, gainmakeup: 0, release: 300, threshold: -2 } },
   ],
   parts: [
-    { name: '"Boom"', description: 'Say a deep, short "BOOM!"', track: 'Drumbox MIDI', keys: [[36, 48]], gainDb: -6 },
-    { name: '"Ka"', description: 'Say, "KA!" Keep it snappy.', track: 'Drumbox MIDI', keys: [[37, 48]], gainDb: -7 },
-    { name: '"Dum"', description: 'Sing a low "DUM" to the Guide Note.', track: 'MiniMon MIDI#3', guideNote: 60, rootNote: 48, voices: 1, gainDb: -8 },
+    { name: 'Bass Drum', description: 'Make a low drum sound, like "BOM!"', track: 'Drumbox MIDI', keys: [[36, 48]], gainDb: -6 },
+    { name: 'Snap', description: 'Snap your fingers!', track: 'Drumbox MIDI', keys: [[37, 48]], gainDb: -7 },
+    { name: 'Bass', description: 'Sing "DUN" to the Guide Note.', track: 'MiniMon MIDI#3', guideNote: 60, rootNote: 48, voices: 1, gainDb: -8 },
     { name: '"Ahh"', description: 'Sing "AHH" to the Guide Note.', track: 'Poly-8 MIDI', guideNote: 60, rootNote: 60, voices: 4, gainDb: -10, layerDb: -5, pan: 64 },
-    { name: '"Ooh"', description: 'Sing a long "OOH" to the Guide Note.', track: 'Horizon MIDI', guideNote: 60, rootNote: 48, voices: 1, gainDb: -9 },
+    { name: 'Growl', description: 'Growl to the Guide Note.', track: 'Horizon MIDI', guideNote: 60, rootNote: 48, voices: 1, gainDb: -9 },
     {
-      name: '"Bip"',
-      description: 'Sing a quick "BIP" to the Guide Note.',
+      name: '"Eee"',
+      description: 'Sing a quick "EEE" to the Guide Note.',
       track: 'MiniMon MIDI#1',
       guideNote: 60,
       rootNote: 60,
