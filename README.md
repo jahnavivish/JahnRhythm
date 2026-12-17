@@ -38,7 +38,8 @@ needs a browser with webgl2, audio worklets and camera access. chrome is the mos
 
 ## my songs
 
-`songs/` has five of mine (funky worm, huge ham, leftfield jam, raw attraction, vintage control),
+`songs/` has six of mine (funky worm, huge ham, leftfield jam, raw attraction, sprawling desk,
+vintage control),
 made as groovebox loops.
 `npm run songs` turns each one into the same files a harmonix song imports as (song.json,
 song.mid, preview.mp3) and adds it to index.json, so the app can't tell them apart. run it
