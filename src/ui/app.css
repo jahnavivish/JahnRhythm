@@ -62,7 +62,6 @@ h2 {
 
 /* glow like the words on my home page */
 .songs h1,
-.song .title,
 main > header h1,
 .prompt h2,
 .camera .overlay.big {
@@ -174,89 +173,183 @@ main.empty {
   padding: 0 1.5rem;
 }
 
-/* songs: a box each, in its own two tones */
+/* songs: a crate of sleeves to flip through, the page takes the front one's colours */
 
 .songs {
-  min-height: 100vh;
-  padding: 5rem clamp(1.5rem, 6vw, 5rem) 6rem;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  color: var(--c);
+  background: var(--bg);
+  transition:
+    background-color 0.6s,
+    color 0.6s;
+  --size: min(23rem, 42svh, 64vw);
 }
 
 .songs > header {
   display: block;
-  padding: 0 0 4.5rem;
+  padding: clamp(2rem, 6svh, 4rem) 1.5rem 0;
   text-align: center;
 }
 
 .songs > header h1 {
-  font-size: clamp(3rem, 9vw, 6.5rem);
+  font-size: clamp(2.75rem, 7vw, 5rem);
   color: var(--ink);
 }
 
 .songs > header p {
-  margin-top: 1.75rem;
+  margin-top: 1rem;
   font: 1.35rem var(--hand);
+  color: var(--ink);
   opacity: 0.75;
 }
 
-.songs ul {
+.crate {
+  position: relative;
   list-style: none;
-  margin: 0 auto;
+  margin: 0;
   padding: 0;
-  max-width: 64rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: 2rem;
+  perspective: 1400px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
 }
 
-.songs li {
-  position: relative;
-  color: var(--c);
+.crate:active {
+  cursor: grabbing;
+}
+
+.crate li {
+  position: absolute;
+  left: calc(50% - var(--size) / 2);
+  bottom: calc(50% - var(--size) * 0.62);
+  width: var(--size);
+  height: var(--size);
+  --out: 0;
+}
+
+/* the record, pulled up out of the front sleeve */
+.vinyl {
+  position: absolute;
+  inset: 3%;
+  transform: translateY(calc(var(--out) * -36%));
+}
+
+.disc {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      transparent 0 8%,
+      rgb(255 255 255 / 0.08) 14%,
+      transparent 20% 58%,
+      rgb(255 255 255 / 0.08) 64%,
+      transparent 70%
+    ),
+    radial-gradient(circle, transparent 54%, rgb(255 255 255 / 0.05) 55%, transparent 56%),
+    repeating-radial-gradient(circle, #141012 0 2px, #1d181a 2px 3px);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.disc span {
+  display: grid;
+  place-items: center;
+  width: 34%;
+  aspect-ratio: 1;
+  padding: 0.5rem;
+  border-radius: 50%;
+  text-align: center;
+  font: 1rem/1 var(--hand);
+  color: var(--bg);
+  background: var(--c);
+}
+
+.spinning .disc {
+  animation: spin 1.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .song {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  width: 100%;
-  aspect-ratio: 5 / 4;
-  padding: 1.75rem;
+  padding: 1.5rem;
   text-align: left;
-  color: var(--c);
-  background: var(--bg);
-  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
-  transition:
-    transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1),
-    border-color 0.2s;
+  color: var(--bg);
+  background: var(--c);
+  border: none;
+  cursor: inherit;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35);
 }
 
 .song:hover:not(:disabled) {
-  background: var(--bg);
-  border-color: var(--c);
-  transform: translateY(-4px);
+  background: var(--c);
+}
+
+.song .meta {
+  font-size: 1.2rem;
 }
 
 .song .title {
   margin-top: auto;
-  font: 400 clamp(2rem, 3vw, 2.5rem) / 1.05 var(--dumb);
+  font: 400 clamp(2rem, calc(var(--size) / 7), 3rem) / 1.05 var(--dumb);
   letter-spacing: 0.03em;
 }
 
-.song:hover .title,
+.song[aria-current='true']:hover .title,
 .song:focus-visible .title {
   animation: glitch 0.3s steps(1) 2;
 }
 
-.song .meta {
-  margin-top: 1rem;
-  font-size: 1.15rem;
-  opacity: 0.7;
+.deck {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 40rem);
+  margin: 0 auto;
+  padding: 0 1.5rem clamp(2rem, 6svh, 4rem);
 }
 
-.preview {
+.deck > button {
+  font-size: 2rem;
+  padding-inline: 0.5em;
+}
+
+.deck > button:last-child {
+  justify-self: end;
+}
+
+.deck > button:first-child {
+  justify-self: start;
+}
+
+.deck div {
+  position: relative;
+  display: flex;
+  gap: 0.8rem;
+}
+
+.deck .meta {
   position: absolute;
-  top: 1.25rem;
-  right: 1.25rem;
-  font-size: 1.15rem;
+  top: calc(100% + 0.75rem);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 1.1rem var(--hand);
+  opacity: 0.7;
 }
 
 /* studio, in the song's colours */
@@ -621,10 +714,6 @@ button.record {
   }
   .studio {
     grid-template-columns: 1fr;
-  }
-  .song {
-    aspect-ratio: auto;
-    min-height: 10rem;
   }
   .parts {
     border-left: none;
